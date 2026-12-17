@@ -1500,7 +1500,6 @@ function renderRuler(holding, quote) {
   clear(card);
   const title = el("div", "section-title");
   title.append(el("h2", "", "价位尺"));
-  title.append(el("p", "", "买入 " + PLAN.asOf + " · 卖出 " + PLAN.sellAsOf));
   card.append(title);
 
   if (!(quote.price > 0)) {

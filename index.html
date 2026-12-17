@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2307090d'/%3E%3Cpath d='M2 11.5 6 7.5 8.5 10 14 4' fill='none' stroke='%23ff4d4f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="华夏中证机器人ETF（562500）、掌阅科技（603533）与科大讯飞（002230）持仓盯盘">
+<title>持仓盯盘 562500 · 603533 · 002230</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --text: #f3f6fb;
+    --muted: #93a0b5;
+    --faint: #6d7b90;
+    --line: rgba(255, 255, 255, 0.08);
+    --up: #ff4d4f;
+    --up-soft: rgba(255, 77, 79, 0.14);
+    --down: #00b578;
+    --down-soft: rgba(0, 181, 120, 0.16);
+    --buy: #e2b15a;
+    --flat: #c5ceda;
+    --chase: #ffb020;
+    --card: rgba(18, 22, 30, 0.92);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+      radial-gradient(520px 240px at 50% -40px, rgba(140, 168, 210, 0.16), transparent 60%),
+      var(--bg);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: min(100%, 480px);
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 2px;
+  }
+
+  .brand {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .clock {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .refresh {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border-radius: 999px;
+    min-height: 40px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .refresh:active { transform: scale(0.98); }
+  .refresh:disabled { opacity: 0.55; }
+  .refresh svg { display: block; }
+  .refresh.is-loading svg { animation: spin 0.8s linear infinite; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .refresh.is-loading svg { animation: none; }
+  }
+
+  .session {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 2px 4px;
+    color: var(--muted);
+    font-size: 12px;
+    min-height: 18px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #667389;
+    flex: none;
+  }
+
+  .session.live { color: #ffd0d0; }
+  .session.live .dot {
+    background: var(--up);
+    box-shadow: 0 0 0 4px rgba(255, 77, 79, 0.16);
+  }
+
+  .error {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 77, 79, 0.12);
+    color: #ffc4c4;
+    font-size: 13px;
+  }
+
+  .card {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  }
+
+  .name-row {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .picker {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    min-height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .picker h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chev {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .picker[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+
+  .card.is-menu-open {
+    position: relative;
+    z-index: 40;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: calc(100% + 10px);
+    padding: 6px;
+    border-radius: 16px;
+    background: #171d28;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+  }
+
+  .menu-item {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .menu-item.is-current {
+    background: rgba(226, 177, 90, 0.12);
+    box-shadow: inset 3px 0 0 var(--buy);
+  }
+
+  .menu-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .menu-code {
+    margin-top: 2px;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .menu-quote {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .menu-quote .px {
+    font-size: 16px;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+
+  .menu-quote .pct {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .full {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .code-pill, .badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .code-pill {
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 3px 8px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badges {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    letter-spacing: 0.04em;
+  }
+
+  .badge.up { color: var(--up); background: var(--up-soft); }
+  .badge.down { color: var(--down); background: var(--down-soft); }
+
+  .px-line {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .px {
+    font-size: 52px;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pills {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .pill {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+
+  .pill.pct { font-size: 18px; }
+  .pill.amt { font-size: 13px; }
+
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--flat); }
+  .pill.up { background: var(--up-soft); }
+  .pill.down { background: var(--down-soft); }
+  .pill.flat { background: rgba(255, 255, 255, 0.06); }
+
+  .status {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .kicker {
+    margin: 0;
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .status strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .hint {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .thesis {
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .status.tone-buy { background: rgba(226, 177, 90, 0.12); border-color: rgba(226, 177, 90, 0.4); }
+  .status.tone-buy strong { color: var(--buy); }
+  .status.tone-strong { background: var(--up-soft); border-color: rgba(255, 77, 79, 0.4); }
+  .status.tone-strong strong { color: var(--up); }
+  .status.tone-sell { background: rgba(255, 77, 79, 0.1); border-color: rgba(255, 77, 79, 0.55); }
+  .status.tone-sell strong { color: #ff7a7c; }
+  .status.tone-chase { background: rgba(255, 176, 32, 0.12); border-color: rgba(255, 176, 32, 0.4); }
+  .status.tone-chase strong { color: var(--chase); }
+  .status.tone-stop { background: var(--down-soft); border-color: rgba(0, 181, 120, 0.4); }
+  .status.tone-stop strong { color: var(--down); }
+  .status.tone-wait strong { color: var(--text); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+    margin: 16px 0 0;
+  }
+
+  .stats div { min-width: 0; }
+  .stats dt { color: var(--faint); font-size: 12px; }
+  .stats dd {
+    margin: 3px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .asof {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 14px 0 0;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .section-title h2 { font-size: 16px; }
+  .section-title p { margin: 0; color: var(--faint); font-size: 12px; }
+
+  .bar-wrap { margin-top: 18px; padding: 0 2px; }
+
+  .bar-label {
+    position: relative;
+    height: 22px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-label span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .bar-label span.edge-left { transform: none; }
+  .bar-label span.edge-right { transform: translateX(-100%); }
+
+  .track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: #222a36;
+    overflow: visible;
+  }
+
+  .zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .zone.stop { background: rgba(0, 181, 120, 0.55); border-radius: 999px 0 0 999px; }
+  .zone.buy { background: #e2b15a; }
+  .zone.buy2 { background: #a8843d; }
+  .zone.sell { background: #ff4d4f; }
+  .zone.sell2 { background: #b3363a; }
+
+  .tick {
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 22px;
+    transform: translateX(-1px);
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .tick.ma { background: #8eb6ff; width: 2px; }
+  .tick.brk { background: #ff8f8f; }
+
+  .marker {
+    position: absolute;
+    top: -7px;
+    width: 2px;
+    height: 26px;
+    background: #fff;
+    transform: translateX(-1px);
+    z-index: 2;
+  }
+
+  .marker i {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  }
+
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--faint);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .legend i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: 0;
+  }
+
+  .legend .sw-buy { background: #e2b15a; }
+  .legend .sw-sell { background: #ff4d4f; }
+  .legend .sw-stop { background: #00b578; }
+  .legend .sw-ma { background: #8eb6ff; }
+  .legend .sw-now { background: #fff; border-radius: 50%; }
+
+  .ladder-toggle {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    min-height: 40px;
+    padding: 8px 2px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+
+  .ladder-toggle .chev { color: var(--faint); }
+
+  .ladder-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s ease;
+  }
+
+  .ladder-panel.is-open { grid-template-rows: 1fr; }
+
+  .ladder-clip { overflow: hidden; }
+
+  .ladder { list-style: none; margin: 4px 0 0; padding: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ladder-panel { transition: none; }
+  }
+
+  .lv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 9px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .lv .px-sm {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lv .nm {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .lv .dist {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lv.inside {
+    background: rgba(226, 177, 90, 0.1);
+    border-radius: 12px;
+    padding: 9px 10px;
+    border-top-color: transparent;
+    margin-top: 4px;
+  }
+
+  .lv.inside .nm { color: #f0d7a4; }
+  .lv.inside.sell { background: rgba(255, 77, 79, 0.1); }
+  .lv.inside.sell .nm { color: #ffb3b4; }
+
+  .lv.spot {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 10px;
+    border-top-color: transparent;
+    margin: 4px 0;
+  }
+
+  .lv.spot .px-sm { font-size: 16px; }
+  .lv.dim .px-sm, .lv.dim .nm { opacity: 0.72; }
+
+  .chart-box { margin-top: 8px; }
+  svg.chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .chart-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 32px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    touch-action: manipulation;
+  }
+
+  .tab.on {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+  }
+
+  .chart-meta {
+    margin: 0;
+    color: var(--faint);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .ma-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-stage { position: relative; margin-top: 4px; }
+
+  .tip {
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    min-width: 138px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(10, 14, 20, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    font-size: 12px;
+    line-height: 1.45;
+    pointer-events: none;
+  }
+
+  .tip[hidden] { display: none; }
+  .tip .tip-date { color: var(--muted); }
+
+  .rows { list-style: none; margin: 4px 0 0; padding: 0; }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .row:first-child { border-top: 0; }
+
+  .row .nm {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .row .cd {
+    margin-top: 2px;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .qv { text-align: right; }
+  .qp {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .qpc {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row.alert {
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 12px;
+    border-top-color: transparent;
+  }
+
+  .row.alert.up { background: var(--up-soft); }
+  .row.alert.down { background: var(--down-soft); }
+
+  footer {
+    margin: 14px 4px 0;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .peak-clear {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0 0 4px;
+    display: block;
+    color: var(--faint);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .placeholder { color: var(--muted); font-size: 14px; margin: 8px 0; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1 class="brand">持仓盯盘</h1>
+        <p class="clock" id="clock">北京时间 —</p>
+      </div>
+      <button class="refresh" id="refreshBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M13.6 2.8v3.2H10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>刷新</span>
+      </button>
+    </header>
+    <div class="session" id="session"><i class="dot"></i><span>正在判断交易时段</span></div>
+    <p class="error" id="error" hidden></p>
+    <button class="scrim" id="scrim" type="button" hidden aria-label="关闭持仓列表"></button>
+
+    <div id="holdings"></div>
+    <section class="card" id="watchCard" hidden></section>
+
+    <footer>
+      <button type="button" id="clearPeaks" class="peak-clear">清除最高价记录</button>
+      仅供参考，不构成投资建议。行情来自腾讯财经，可能延迟。自动刷新按北京时间工作日 9:30–11:30、13:00–15:00 估算，未剔除节假日。
+    </footer>
+  </div>
+
+<script>
+/* 每只持仓的价位和状态彼此独立，改数字和文案只动对应 holdings 项。status 从上到下先命中先用。 */
+const PLAN = {
+  asOf: "2026-12-09",
+  sellAsOf: "2026-12-11",
+  alertAbsPct: 3,
+  refreshMs: 10000,
+  idleCheckMs: 20000,
+  holdings: [
+    {
+      code: "sh562500",
+      name: "机器人ETF华夏",
+      fullName: "华夏中证机器人ETF",
+      digits: 3,
+      waitName: "MA60",
+      marks: "MA60 / 0.89",
+      stop: 0.8,
+      ruler: { min: 0.72, max: 1.0 },
+      levels: [
+        { role: "sell2", low: 0.935, high: 0.95, text: "0.935–0.95", label: "第二档卖出区 · 再减约 1/3 · MA120 0.937 / 9/22 高 0.948", foot: "成交密集区 0.95–0.96" },
+        { role: "sell1", low: 0.9, high: 0.91, text: "0.90–0.91", label: "第一档卖出区 · 减约 1/3 · 10/28、11/11 高点 0.908–0.909 连续受阻" },
+        { role: "resist", low: 0.97, high: 0.97, text: "0.97", label: "压力位" },
+        { role: "resist", low: 0.944, high: 0.944, text: "0.944", label: "压力位" },
+        { role: "resist", low: 0.906, high: 0.909, text: "0.906–0.909", label: "压力位" },
+        { role: "break", low: 0.885, high: 0.89, text: "0.885–0.89", label: "压力位 · 站稳 0.89 视为突破" },
+        { role: "nochase", low: 0.87, high: 0.87, text: "0.87", label: "高于此不追高" },
+        { role: "ma60", low: 0.862, high: 0.862, text: "0.862", label: "转强确认 · 放量站上 MA60" },
+        { role: "buy1", low: 0.82, high: 0.835, text: "0.82–0.835", label: "第一档买入区 · 加约 1/3" },
+        { role: "buy2", low: 0.8, high: 0.81, text: "0.80–0.81", label: "第二档买入区 · 再加约 1/3", foot: "收盘跌破 0.80 暂停加仓" },
+        { role: "low", low: 0.76, high: 0.76, text: "0.76", label: "前低" },
+        { role: "low", low: 0.748, high: 0.748, text: "0.748", label: "前低" }
+      ],
+      status: [
+        { op: "gt", value: 0.95, label: "越过卖出区 0.95", tone: "sell", hint: "已越过第二档卖出区，不追高；剩余约 1/3 看 0.97 压力位，放量站稳再持有" },
+        { op: "between", low: 0.935, high: 0.95, label: "进入第二档卖出区", tone: "sell", hint: "再减约 1/3（MA120 0.937 / 9/22 高 0.948）" },
+        { op: "between", low: 0.9, high: 0.91, label: "进入第一档卖出区", tone: "sell", hint: "减约 1/3（0.906–0.909 前高连续受阻）" },
+        { op: "betweenOpen", low: 0.91, high: 0.935, label: "已过第一档卖出区，留意第二档", tone: "sell", hint: "已过第一档卖出区 0.90–0.91，尚未到第二档，留意第二档卖出区 0.935–0.95" },
+        { op: "gt", value: 0.87, label: "高于0.87 不追高", tone: "chase", hint: "不追高。站稳 0.89 才视为突破" },
+        { op: "gte", value: 0.862, label: "突破0.862 转强", tone: "strong", hint: "放量站上 MA60。站稳 0.89 视为突破，再加最后 1/3" },
+        { op: "between", low: 0.82, high: 0.835, label: "进入第一档买入区", tone: "buy", hint: "计划加约 1/3" },
+        { op: "between", low: 0.8, high: 0.81, label: "进入第二档买入区", tone: "buy", hint: "计划再加约 1/3；收盘跌破 0.80 则暂停" },
+        { op: "lt", value: 0.8, label: "跌破0.80 暂停加仓", tone: "stop", hint: "暂停加仓。前低 0.76 / 0.748" },
+        { op: "always", label: "观望", tone: "wait", hint: "" }
+      ]
+    },
+    {
+      code: "sh603533",
+      name: "掌阅科技",
+      digits: 2,
+      waitName: "23.20",
+      marks: "23.20 / 23.41",
+      stop: 19.9,
+      thesis: "短期仍在下跌趋势，等回踩21.50–21.90缩量企稳再分批；题材 AI+短剧/IP出海，前三季度仍亏损但亏损收窄；风险：股东减持计划至2027-01-24。",
+      ruler: { min: 17.4, max: 28 },
+      levels: [
+        { role: "sell2", low: 26.6, high: 27.3, text: "26.60–27.30", label: "第二档卖出区 · 再减约 1/3 · 11/24 高 26.56 / 12/1 高 26.93 / 11/30 高 27.23" },
+        { role: "sell1", low: 24.5, high: 25.4, text: "24.50–25.40", label: "第一档卖出区 · 减约 1/3 · MA20、MA250 与 11/24–12/3 收盘 24.6–25.6 密集区下沿" },
+        { role: "resist", low: 33.33, high: 33.33, text: "33.33", label: "压力位" },
+        { role: "resist", low: 27.23, high: 27.23, text: "27.23", label: "压力位" },
+        { role: "resist", low: 25.89, high: 25.89, text: "25.89", label: "压力位 · MA60" },
+        { role: "resist", low: 25.42, high: 25.42, text: "25.42", label: "压力位 · MA20" },
+        { role: "nochase", low: 24.14, high: 24.14, text: "24.14", label: "高于此不追高 · MA10" },
+        { role: "ma60", low: 23.41, high: 23.41, text: "23.41", label: "转强确认 · 站稳 MA120" },
+        { role: "break", low: 23.2, high: 23.2, text: "23.20", label: "站上转强 · 参照 12/8 最高 23.19" },
+        { role: "resist", low: 23.19, high: 23.19, text: "23.19", label: "压力位 · 12/8最高" },
+        { role: "resist", low: 23.06, high: 23.06, text: "23.06", label: "压力位" },
+        { role: "resist", low: 22.88, high: 22.88, text: "22.88", label: "压力位 · MA5" },
+        { role: "buy1", low: 21.5, high: 21.9, text: "21.50–21.90", label: "第一档买入区 · 缩量企稳加约 1/3" },
+        { role: "low", low: 21.89, high: 21.89, text: "21.89", label: "前低" },
+        { role: "low", low: 21.87, high: 21.87, text: "21.87", label: "前低" },
+        { role: "low", low: 21.66, high: 21.66, text: "21.66", label: "前低" },
+        { role: "low", low: 21.62, high: 21.62, text: "21.62", label: "前低" },
+        { role: "low", low: 21.49, high: 21.49, text: "21.49", label: "前低" },
+        { role: "buy2", low: 19.95, high: 20.4, text: "19.95–20.40", label: "第二档买入区 · 企稳再加约 1/3", foot: "收盘跌破 19.90 暂停加仓" },
+        { role: "low", low: 19.94, high: 19.94, text: "19.94", label: "前低" },
+        { role: "low", low: 17.66, high: 17.66, text: "17.66", label: "前低" },
+        { role: "low", low: 17.62, high: 17.62, text: "17.62", label: "前低" }
+      ],
+      status: [
+        { op: "gt", value: 27.3, label: "越过卖出区 27.30", tone: "sell", hint: "已越过第二档卖出区，不追高；剩余仓位看 33.33（11/11 高）" },
+        { op: "between", low: 26.6, high: 27.3, label: "进入第二档卖出区", tone: "sell", hint: "再减约 1/3（11/30 高 27.23 附近）" },
+        { op: "between", low: 24.5, high: 25.4, label: "进入第一档卖出区", tone: "sell", hint: "减约 1/3（亏损未转正，反弹到密集区先落袋）" },
+        { op: "betweenOpen", low: 25.4, high: 26.6, label: "已过第一档卖出区，留意第二档", tone: "sell", hint: "已过第一档卖出区 24.50–25.40，尚未到第二档，留意第二档卖出区 26.60–27.30" },
+        { op: "gt", value: 24.14, label: "高于24.14不追高", tone: "chase", hint: "不追高。高于 MA10 24.14" },
+        { op: "gte", value: 23.2, label: "站上23.20，站稳23.41转强", tone: "strong", hint: "站上 23.20。站稳 23.41（MA120）视为转强，加最后 1/3" },
+        { op: "between", low: 21.5, high: 21.9, label: "进入第一档买入区", tone: "buy", hint: "缩量企稳，计划加约 1/3" },
+        { op: "between", low: 19.95, high: 20.4, label: "进入第二档买入区", tone: "buy", hint: "企稳再加约 1/3；收盘跌破 19.90 则暂停" },
+        { op: "lt", value: 19.9, label: "跌破19.90暂停加仓", tone: "stop", hint: "暂停加仓。前低 17.62 / 17.66" },
+        { op: "always", label: "观望", tone: "wait", hint: "" }
+      ]
+    },
+    {
+      code: "sz002230",
+      name: "科大讯飞",
+      digits: 2,
+      waitName: "MA60",
+      marks: "37.26 / 37.44",
+      stop: 33.76,
+      thesis: "短期仍处下跌趋势，现价在 MA5/10/20 之下；等回踩 35.50–35.90 缩量企稳再分批，站上 MA60（37.26）并站稳 12/4 高点 37.44 才加最后 1/3。题材为星火大模型及教育、医疗落地。风险：2026 年前三季度扣非仍亏损、研发投入高，反弹未过 37.44 不追。",
+      ruler: { min: 33.2, max: 41.2 },
+      levels: [
+        { role: "sell2", low: 39.95, high: 40.5, text: "39.95–40.50", label: "第二档卖出区 · 再减约 1/3 · 9/15 高 39.96，上方 40–41 为成交密集区" },
+        { role: "sell1", low: 38.8, high: 39.5, text: "38.80–39.50", label: "第一档卖出区 · 减约 1/3 · MA120 39.06 / 11/5 高 39.50 / 10/27 高 39.12" },
+        { role: "resist", low: 67.4, high: 67.4, text: "67.40", label: "压力位 · 1/16 高，近一年最高" },
+        { role: "resist", low: 45.33, high: 45.33, text: "45.33", label: "压力位 · 8/5 高；MA250 为 45.24" },
+        { role: "resist", low: 39.96, high: 39.96, text: "39.96", label: "压力位 · 9/15 高，60日高" },
+        { role: "resist", low: 39.5, high: 39.5, text: "39.50", label: "压力位 · 11/5 高；11/6 跳空前收 39.15" },
+        { role: "resist", low: 39.16, high: 39.16, text: "39.16", label: "压力位 · MA120" },
+        { role: "nochase", low: 38.27, high: 38.27, text: "38.27", label: "高于此不追高 · 11/12 高，20日高" },
+        { role: "break", low: 37.44, high: 37.44, text: "37.44", label: "站稳视为转强 · 12/4 反弹高" },
+        { role: "ma60", low: 37.26, high: 37.26, text: "37.26", label: "转强确认 · MA60" },
+        { role: "resist", low: 36.88, high: 36.88, text: "36.88", label: "压力位 · 12/2 高" },
+        { role: "resist", low: 36.35, high: 36.35, text: "36.35", label: "压力位 · MA5" },
+        { role: "resist", low: 36.07, high: 36.07, text: "36.07", label: "压力位 · MA10；MA20 为 36.04" },
+        { role: "buy1", low: 35.5, high: 35.9, text: "35.50–35.90", label: "第一档买入区 · 缩量企稳加约 1/3 · 高于 11/19 与 12/8 低点 35.40" },
+        { role: "low", low: 35.4, high: 35.4, text: "35.40", label: "前低 · 11/19 与 12/8；10/16 为 35.48" },
+        { role: "low", low: 34.72, high: 34.72, text: "34.72", label: "前低 · 11/25" },
+        { role: "buy2", low: 34, high: 34.5, text: "34.00–34.50", label: "第二档买入区 · 企稳再加约 1/3 · 11/20 低点 34.38 一带", foot: "收盘跌破 33.76 暂停加仓" },
+        { role: "low", low: 34.38, high: 34.38, text: "34.38", label: "前低 · 11/20" },
+        { role: "low", low: 33.8, high: 33.8, text: "33.80", label: "前低 · 11/23" },
+        { role: "low", low: 33.76, high: 33.76, text: "33.76", label: "前低 · 11/26 与 11/27 低点" }
+      ],
+      status: [
+        { op: "gt", value: 40.5, label: "越过卖出区 40.50", tone: "sell", hint: "已越过第二档卖出区，不追高；剩余仓位看 45.33（8/5 高）" },
+        { op: "between", low: 39.95, high: 40.5, label: "进入第二档卖出区", tone: "sell", hint: "再减约 1/3（9/15 高点 39.96 之上）" },
+        { op: "between", low: 38.8, high: 39.5, label: "进入第一档卖出区", tone: "sell", hint: "减约 1/3（MA120 与 11/5 前高）" },
+        { op: "betweenOpen", low: 39.5, high: 39.95, label: "已过第一档卖出区，留意第二档", tone: "sell", hint: "已过第一档卖出区 38.80–39.50，尚未到第二档，留意第二档卖出区 39.95–40.50" },
+        { op: "gt", value: 38.27, label: "高于38.27不追高", tone: "chase", hint: "不追高。高于 11/12 高点 38.27" },
+        { op: "gte", value: 37.26, label: "站上37.26，站稳37.44转强", tone: "strong", hint: "站上 MA60 37.26。站稳 12/4 高点 37.44 视为转强，加最后 1/3" },
+        { op: "between", low: 35.5, high: 35.9, label: "进入第一档买入区", tone: "buy", hint: "缩量企稳，计划加约 1/3" },
+        { op: "between", low: 34, high: 34.5, label: "进入第二档买入区", tone: "buy", hint: "企稳再加约 1/3；收盘跌破 33.76 则暂停" },
+        { op: "lt", value: 33.76, label: "跌破33.76暂停加仓", tone: "stop", hint: "暂停加仓。前低 33.76（11/26、11/27）" },
+        { op: "always", label: "观望", tone: "wait", hint: "" }
+      ]
+    }
+  ],
+  watch: [
+    { code: "sh000001", name: "上证指数" }
+  ]
+};
+
+/*
+  行情字段，2026-12-09 对照 qt.gtimg.cn 实盘核对（v_sh562500）:
+    1 名称  2 代码  3 现价  4 昨收  5 今开  6 成交量(手)
+    30 时间 YYYYMMDDHHMMSS  31 涨跌额  32 涨跌幅(%)
+    33 最高  34 最低  35 现价/成交量(手)/成交额(元)
+  校验: 0.849-0.818=0.031；0.031/0.818*100=3.79；
+        成交额 530079248 / (成交量 6344257 * 100) ≈ 0.836，与均价字段 51 一致。
+  脚本地址用 /utf8/ ，与 /q= 同一套字段，但是 UTF-8，页面用 <script> 注入，不依赖 CORS。
+  /utf8/ 没有 ACAO，fetch 会失败；GBK 的 /q= 仅作兜底。
+  分时: web.ifzq.gtimg.cn minute/query ，_var 变成脚本赋值。每条 "HHMM 价格 累计量 累计额"。
+*/
+const FIELD = {
+  name: 1,
+  symbol: 2,
+  price: 3,
+  prev: 4,
+  open: 5,
+  volume: 6,
+  time: 30,
+  change: 31,
+  pct: 32,
+  high: 33,
+  low: 34,
+  mix: 35
+};
+
+const QUOTE_UTF8 = "https://qt.gtimg.cn/utf8/q=";
+const QUOTE_GBK = "https://qt.gtimg.cn/q=";
+const MINUTE_URL = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=";
+/* K线 JSONP。2026-12-10 核对：每条 [日期, 开, 收, 高, 低, 成交量]。
+   qfq 时股票键名为 qfqday/qfqweek/qfqmonth，ETF 仍是 day/week/month。 */
+const KLINE_URL = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=";
+const KLINE_FETCH = { day: 130, week: 80, month: 60 };
+const KLINE_SHOW = { day: 100, week: 60, month: 48 };
+const KLINE_KEYS = {
+  day: ["qfqday", "day"],
+  week: ["qfqweek", "week"],
+  month: ["qfqmonth", "month"]
+};
+const MA_COLOR = { ma5: "#e2b15a", ma10: "#6aa7ff", ma20: "#c084fc" };
+
+const WEEK = { Mon: "周一", Tue: "周二", Wed: "周三", Thu: "周四", Fri: "周五", Sat: "周六", Sun: "周日" };
+
+const STORAGE_KEY = "stock-watch-holding";
+
+const state = {
+  quotes: null,
+  fetchedAt: null,
+  chartNote: "分时加载中",
+  timer: null,
+  busy: false,
+  selected: "",
+  menuOpen: false,
+  rulerOpen: false,
+  chartPeriod: "minute",
+  chartToken: 0,
+  minutes: {},
+  minuteNotes: {},
+  klines: {},
+  klineNotes: {}
+};
+
+function readSavedCode() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && PLAN.holdings.some((item) => item.code === saved)) return saved;
+  } catch (err) {
+    return PLAN.holdings[0].code;
+  }
+  return PLAN.holdings[0].code;
+}
+
+state.selected = readSavedCode();
+
+function selectedHolding() {
+  return PLAN.holdings.find((item) => item.code === state.selected) || PLAN.holdings[0];
+}
+
+const $ = (id) => document.getElementById(id);
+
+function bjParts(date = new Date()) {
+  const parts = {};
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Shanghai",
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date).forEach((part) => {
+    if (part.type !== "literal") parts[part.type] = part.value;
+  });
+  return parts;
+}
+
+function inTradingSession(date = new Date()) {
+  const parts = bjParts(date);
+  if (parts.weekday === "Sat" || parts.weekday === "Sun") return false;
+  const mins = Number(parts.hour) * 60 + Number(parts.minute);
+  const morning = mins >= 9 * 60 + 30 && mins <= 11 * 60 + 30;
+  const afternoon = mins >= 13 * 60 && mins <= 15 * 60;
+  return morning || afternoon;
+}
+
+function paintChrome() {
+  const parts = bjParts();
+  $("clock").textContent = "北京时间 " + parts.month + "-" + parts.day + " " + (WEEK[parts.weekday] || "") + " " + parts.hour + ":" + parts.minute + ":" + parts.second;
+  const session = $("session");
+  const live = inTradingSession();
+  session.classList.toggle("live", live);
+  let text = "非交易时段 · 自动刷新已暂停";
+  if (parts.weekday === "Sat" || parts.weekday === "Sun") text = "周末休市 · 自动刷新已暂停";
+  else if (live) text = "交易时段 · 每 10 秒自动刷新";
+  session.querySelector("span").textContent = text;
+}
+
+function matches(rule, price) {
+  switch (rule.op) {
+    case "gt": return price > rule.value;
+    case "gte": return price >= rule.value;
+    case "lt": return price < rule.value;
+    case "between": return price >= rule.low && price <= rule.high;
+    case "betweenOpen": return price > rule.low && price < rule.high;
+    case "always": return true;
+    default: return false;
+  }
+}
+
+/* 卖出后回落止损：记录每只到过的最高价（最新价与当日最高价）。
+   localStorage 不可用时只用本次打开期间的内存记录；内存也没有时退回原逻辑。 */
+const PEAK_KEY = "stock-watch-peak";
+const peakMemory = {};
+
+function readPeaks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PEAK_KEY) || "{}");
+    if (saved && typeof saved === "object") {
+      Object.keys(saved).forEach((code) => {
+        const v = Number(saved[code]);
+        if (Number.isFinite(v) && v > 0 && !(peakMemory[code] >= v)) peakMemory[code] = v;
+      });
+    }
+  } catch (err) { /* private mode or bad data */ }
+  return peakMemory;
+}
+
+function recordPeaks(quotes) {
+  if (!quotes) return;
+  const peaks = readPeaks();
+  PLAN.holdings.forEach((holding) => {
+    const quote = quotes[holding.code];
+    if (!quote) return;
+    [quote.price, quote.high].forEach((v) => {
+      if (Number.isFinite(v) && v > 0 && !(peaks[holding.code] >= v)) peaks[holding.code] = v;
+    });
+  });
+  try { localStorage.setItem(PEAK_KEY, JSON.stringify(peaks)); } catch (err) { /* private mode */ }
+}
+
+function stopAfterSellFor(holding, price) {
+  if (holding.stop == null || !(price < holding.stop)) return null;
+  const sell1 = holding.levels.find((level) => level.role === "sell1");
+  const peak = readPeaks()[holding.code];
+  if (!sell1 || !Number.isFinite(peak) || peak < sell1.low) return null;
+  const digits = holding.digits == null ? 3 : holding.digits;
+  let line = holding.stop.toFixed(digits);
+  if (digits === 3 && line.endsWith("0")) line = line.slice(0, -1);
+  return {
+    label: "曾进入卖出区，跌破" + line + "止损",
+    tone: "stop",
+    hint: "曾进入第一档卖出区 " + sell1.text + "（记录最高 " + peak.toFixed(digits) + "），现已跌破止损线 " + line + "，注意剩余仓位离场",
+    stopAfterSell: true
+  };
+}
+
+function statusFor(holding, price) {
+  const stop = stopAfterSellFor(holding, price);
+  if (stop) return stop;
+  return holding.status.find((rule) => matches(rule, price)) || holding.status[holding.status.length - 1];
+}
+
+function hintFor(holding, price, rule) {
+  if (rule.tone !== "wait") return rule.hint || "";
+  const buy1 = holding.levels.find((level) => level.role === "buy1");
+  const buy2 = holding.levels.find((level) => level.role === "buy2");
+  const strong = holding.status.find((item) => item.tone === "strong");
+  const digits = holding.digits == null ? 3 : holding.digits;
+  if (buy1 && strong && price > buy1.high && price < strong.value) {
+    return "位于第一档之上、" + (holding.waitName || "MA60") + " 之下，距 " + strong.value.toFixed(digits) + " 还差 " + gap(strong.value - price, digits);
+  }
+  if (buy1 && buy2 && price > buy2.high && price < buy1.low) return "位于两档买入区之间";
+  return "未进入买卖触发位";
+}
+
+function gap(n, digits) {
+  const places = digits == null ? 3 : digits;
+  const factor = Math.pow(10, places);
+  return (Math.round(n * factor) / factor).toFixed(places);
+}
+
+function hasCJK(text) {
+  return /[\u3400-\u9fff]/.test(text || "");
+}
+
+function fallbackName(code) {
+  const holding = PLAN.holdings.find((item) => item.code === code);
+  if (holding) return holding.name;
+  const row = PLAN.watch.find((item) => item.code === code);
+  return row ? row.name : code;
+}
+
+function numAt(fields, index) {
+  const n = Number(fields[index]);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseQuote(raw, code) {
+  const fields = String(raw).split("~");
+  const mix = String(fields[FIELD.mix] || "").split("/");
+  const turnover = Number(mix[2]);
+  return {
+    code,
+    name: hasCJK(fields[FIELD.name]) ? fields[FIELD.name] : fallbackName(code),
+    symbol: fields[FIELD.symbol] || code.replace(/^(sh|sz)/, ""),
+    price: numAt(fields, FIELD.price),
+    prev: numAt(fields, FIELD.prev),
+    open: numAt(fields, FIELD.open),
+    volume: numAt(fields, FIELD.volume),
+    time: fields[FIELD.time] || "",
+    change: numAt(fields, FIELD.change),
+    pct: numAt(fields, FIELD.pct),
+    high: numAt(fields, FIELD.high),
+    low: numAt(fields, FIELD.low),
+    turnover: Number.isFinite(turnover) ? turnover : null,
+    priceText: fields[FIELD.price] || "—",
+    prevText: fields[FIELD.prev] || "—",
+    openText: fields[FIELD.open] || "—",
+    highText: fields[FIELD.high] || "—",
+    lowText: fields[FIELD.low] || "—",
+    changeText: fields[FIELD.change] || "",
+    pctText: fields[FIELD.pct] || ""
+  };
+}
+
+function direction(quote) {
+  const delta = Number.isFinite(quote.change) ? quote.change : (quote.price - quote.prev);
+  if (!Number.isFinite(delta) || delta === 0) return "flat";
+  return delta > 0 ? "up" : "down";
+}
+
+function withSign(raw) {
+  if (raw == null || raw === "" || raw === "—") return "—";
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return "—";
+  if (n > 0 && String(raw).charAt(0) !== "+") return "+" + raw;
+  return String(raw);
+}
+
+function formatQuoteTime(stamp) {
+  if (!/^\d{14}$/.test(stamp || "")) return "—";
+  return stamp.slice(0, 4) + "-" + stamp.slice(4, 6) + "-" + stamp.slice(6, 8) + " " + stamp.slice(8, 10) + ":" + stamp.slice(10, 12) + ":" + stamp.slice(12, 14);
+}
+
+function formatWhen(date) {
+  if (!date) return "—";
+  const parts = bjParts(date);
+  return parts.hour + ":" + parts.minute + ":" + parts.second;
+}
+
+function formatVolume(hands) {
+  if (!Number.isFinite(hands)) return "—";
+  if (hands >= 1e8) return (hands / 1e8).toFixed(2) + "亿手";
+  if (hands >= 10000) return (hands / 10000).toFixed(2) + "万手";
+  return Math.round(hands) + "手";
+}
+
+function formatTurnover(yuan) {
+  if (!Number.isFinite(yuan)) return "—";
+  if (yuan >= 1e8) return (yuan / 1e8).toFixed(2) + "亿";
+  if (yuan >= 1e4) return (yuan / 1e4).toFixed(2) + "万";
+  return Math.round(yuan) + "元";
+}
+
+function vsPrev(value, prev) {
+  if (!Number.isFinite(value) || !Number.isFinite(prev) || value === prev) return "";
+  return value > prev ? "up" : "down";
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function clear(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function injectScript(url, charset) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("timeout"));
+    }, 8000);
+    function cleanup() {
+      clearTimeout(timer);
+      script.onload = null;
+      script.onerror = null;
+      script.remove();
+    }
+    script.onload = () => { cleanup(); resolve(); };
+    script.onerror = () => { cleanup(); reject(new Error("load failed")); };
+    if (charset) script.charset = charset;
+    script.src = url;
+    document.head.appendChild(script);
+  });
+}
+
+function codes() {
+  return PLAN.holdings.map((item) => item.code).concat(PLAN.watch.map((item) => item.code));
+}
+
+async function loadQuotes() {
+  const list = codes();
+  const query = list.join(",");
+  const bust = Date.now();
+  let loaded = false;
+  try {
+    await injectScript(QUOTE_UTF8 + query + "&_=" + bust, "utf-8");
+    loaded = typeof window["v_" + list[0]] === "string";
+  } catch (err) {
+    loaded = false;
+  }
+  if (!loaded) {
+    await injectScript(QUOTE_GBK + query + "&_=" + bust, "gbk");
+  }
+  const quotes = {};
+  list.forEach((code) => {
+    const raw = window["v_" + code];
+    if (typeof raw !== "string" || raw.indexOf("~") < 0) throw new Error("缺少行情 " + code);
+    quotes[code] = parseQuote(raw, code);
+  });
+  state.quotes = quotes;
+  state.fetchedAt = new Date();
+}
+
+async function loadMinutes(code) {
+  const varName = "m" + code.replace(/\W/g, "") + Date.now();
+  const url = MINUTE_URL + code + "&_var=" + varName + "&_=" + Date.now();
+  await injectScript(url, "utf-8");
+  const payload = window[varName];
+  try { delete window[varName]; } catch (err) { window[varName] = undefined; }
+  if (!payload || payload.code !== 0) throw new Error("分时为空");
+  return payload;
+}
+
+function isAlert(quote) {
+  return !!(quote && Number.isFinite(quote.pct) && Math.abs(quote.pct) >= PLAN.alertAbsPct);
+}
+
+function syncMenuChrome() {
+  const scrim = $("scrim");
+  if (scrim) scrim.hidden = !state.menuOpen;
+  document.querySelectorAll(".card.is-menu-open").forEach((node) => node.classList.remove("is-menu-open"));
+  if (state.menuOpen) {
+    const hero = $("hero-" + state.selected);
+    if (hero) hero.classList.add("is-menu-open");
+  }
+}
+
+function applyVisibility() {
+  PLAN.holdings.forEach((holding) => {
+    const on = holding.code === state.selected;
+    const hero = $("hero-" + holding.code);
+    const ruler = $("ruler-" + holding.code);
+    const chart = $("chart-" + holding.code);
+    if (hero) hero.hidden = !on;
+    if (ruler) ruler.hidden = !on || ruler.dataset.ready !== "1";
+    if (chart) chart.hidden = !on || chart.dataset.ready !== "1";
+  });
+}
+
+function rememberSelection(code) {
+  state.selected = code;
+  try { localStorage.setItem(STORAGE_KEY, code); } catch (err) { /* private mode */ }
+}
+
+function renderMenu(holding) {
+  const menu = el("div", "menu");
+  menu.setAttribute("role", "listbox");
+  menu.setAttribute("aria-label", "切换持仓");
+  if (!state.menuOpen || holding.code !== state.selected) menu.hidden = true;
+  PLAN.holdings.forEach((item) => {
+    const quote = state.quotes && state.quotes[item.code];
+    const dir = quote ? direction(quote) : "flat";
+    const current = item.code === state.selected;
+    const row = el("button", "menu-item" + (current ? " is-current" : ""));
+    row.type = "button";
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", current ? "true" : "false");
+    const left = el("div");
+    const name = el("div", "menu-name", quote && quote.name ? quote.name : item.name);
+    if (isAlert(quote)) name.append(el("span", "badge " + dir, "异动"));
+    const code = el("div", "menu-code", (quote && quote.symbol) || item.code.replace(/^(sh|sz)/, ""));
+    left.append(name, code);
+    const right = el("div", "menu-quote");
+    right.append(
+      el("div", "px " + dir, quote && quote.price > 0 ? quote.priceText : "—"),
+      el("div", "pct " + dir, quote && quote.price > 0 ? withSign(quote.pctText) + "%" : "—")
+    );
+    row.append(left, right);
+    row.addEventListener("click", (event) => {
+      event.stopPropagation();
+      state.menuOpen = false;
+      if (item.code !== state.selected) {
+        state.rulerOpen = false;
+        document.querySelectorAll(".ladder-panel.is-open").forEach((panel) => {
+          panel.classList.remove("is-open");
+          const button = panel.parentElement && panel.parentElement.querySelector(".ladder-toggle");
+          if (!button) return;
+          button.setAttribute("aria-expanded", "false");
+          const label = button.querySelector(".label");
+          const chev = button.querySelector(".chev");
+          if (label) label.textContent = "展开价位明细";
+          if (chev) chev.textContent = "▾";
+        });
+      }
+      rememberSelection(item.code);
+      applyVisibility();
+      const next = selectedHolding();
+      const nextQuote = state.quotes && state.quotes[next.code];
+      if (nextQuote) renderHero(next, nextQuote);
+      syncMenuChrome();
+      ensureChart(next);
+    });
+    menu.append(row);
+  });
+  return menu;
+}
+
+function renderHero(holding, quote) {
+  const card = $("hero-" + holding.code);
+  clear(card);
+  const dir = direction(quote);
+  const head = el("div", "name-row");
+  const picker = el("button", "picker");
+  picker.type = "button";
+  picker.setAttribute("aria-haspopup", "listbox");
+  picker.setAttribute("aria-expanded", state.menuOpen && holding.code === state.selected ? "true" : "false");
+  const title = el("h2");
+  title.append(document.createTextNode(quote.name || holding.name));
+  title.append(el("span", "chev", "▾"));
+  picker.append(title);
+  if (holding.fullName) picker.append(el("p", "full", holding.fullName));
+  picker.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (holding.code !== state.selected) return;
+    state.menuOpen = !state.menuOpen;
+    renderHero(holding, quote);
+    syncMenuChrome();
+  });
+  const side = el("div", "badges");
+  side.append(el("span", "code-pill", quote.symbol || holding.code.replace(/^(sh|sz)/, "")));
+  if (isAlert(quote)) side.append(el("span", "badge " + dir, "异动"));
+  head.append(picker, renderMenu(holding), side);
+
+  const line = el("div", "px-line");
+  line.append(el("div", "px " + dir, quote.price > 0 ? quote.priceText : "—"));
+  const pills = el("div", "pills");
+  pills.append(el("span", "pill pct " + dir, quote.price > 0 ? withSign(quote.pctText) + "%" : "—"));
+  pills.append(el("span", "pill amt " + dir, quote.price > 0 ? withSign(quote.changeText) : "—"));
+  line.append(pills);
+
+  card.append(head, line);
+
+  if (quote.price > 0) {
+    const rule = statusFor(holding, quote.price);
+    const status = el("div", "status tone-" + rule.tone);
+    status.append(el("p", "kicker", "计划状态 · " + (rule.tone === "sell" ? PLAN.sellAsOf + " 卖出区" : PLAN.asOf)));
+    status.append(el("strong", "", rule.label));
+    const hint = hintFor(holding, quote.price, rule);
+    if (hint) status.append(el("p", "hint", hint));
+    if (holding.thesis) status.append(el("p", "thesis", holding.thesis));
+    card.append(status);
+  } else {
+    const status = el("div", "status tone-wait");
+    status.append(el("p", "kicker", "计划状态"));
+    status.append(el("strong", "", "等待行情"));
+    if (holding.thesis) status.append(el("p", "thesis", holding.thesis));
+    card.append(status);
+  }
+
+  const stats = el("dl", "stats");
+  const items = [
+    ["今开", quote.openText, vsPrev(quote.open, quote.prev)],
+    ["最高", quote.highText, vsPrev(quote.high, quote.prev)],
+    ["最低", quote.lowText, vsPrev(quote.low, quote.prev)],
+    ["昨收", quote.prevText, ""],
+    ["成交量", formatVolume(quote.volume), ""],
+    ["成交额", formatTurnover(quote.turnover), ""]
+  ];
+  items.forEach((item) => {
+    const cell = document.createElement("div");
+    cell.append(el("dt", "", item[0]), el("dd", item[2], item[1]));
+    stats.append(cell);
+  });
+  card.append(stats);
+  const asof = el("p", "asof");
+  asof.append(el("span", "", "更新时间 " + formatQuoteTime(quote.time) + " · 北京时间"));
+  asof.append(el("span", "", "本次刷新 " + formatWhen(state.fetchedAt)));
+  asof.dataset.fetched = String(state.fetchedAt.getTime());
+  card.append(asof);
+}
+
+function pctOnRuler(price, ruler) {
+  const span = ruler.max - ruler.min;
+  const raw = ((price - ruler.min) / span) * 100;
+  return Math.max(0, Math.min(100, raw));
+}
+
+function zoneStyle(low, high, ruler) {
+  const left = pctOnRuler(low, ruler);
+  const right = pctOnRuler(high, ruler);
+  return "left:" + left + "%;width:" + Math.max(0.6, right - left) + "%;";
+}
+
+function renderRuler(holding, quote) {
+  const card = $("ruler-" + holding.code);
+  clear(card);
+  const title = el("div", "section-title");
+  title.append(el("h2", "", "价位尺"));
+  title.append(el("p", "", "买入 " + PLAN.asOf + " · 卖出 " + PLAN.sellAsOf));
+  card.append(title);
+
+  if (!(quote.price > 0)) {
+    card.append(el("p", "placeholder", "拿到现价后显示价位尺"));
+    card.dataset.ready = "1";
+    applyVisibility();
+    return;
+  }
+
+  const ruler = holding.ruler;
+  const wrap = el("div", "bar-wrap");
+  const tag = el("div", "bar-label");
+  const mark = el("span", "", quote.priceText);
+  const pos = pctOnRuler(quote.price, ruler);
+  mark.style.left = pos + "%";
+  if (pos < 12) mark.classList.add("edge-left");
+  else if (pos > 88) mark.classList.add("edge-right");
+  tag.append(mark);
+
+  const track = el("div", "track");
+  const buy2 = holding.levels.find((level) => level.role === "buy2");
+  const stopAt = holding.stop != null ? holding.stop : buy2.low;
+  const stop = el("div", "zone stop");
+  stop.style.cssText = zoneStyle(ruler.min, stopAt, ruler);
+  track.append(stop);
+  holding.levels.forEach((level) => {
+    if (level.role === "buy1" || level.role === "buy2") {
+      const zone = el("div", "zone buy" + (level.role === "buy2" ? "2" : ""));
+      zone.style.cssText = zoneStyle(level.low, level.high, ruler);
+      track.append(zone);
+    }
+    if (level.role === "sell1" || level.role === "sell2") {
+      const zone = el("div", "zone sell" + (level.role === "sell2" ? "2" : ""));
+      zone.style.cssText = zoneStyle(level.low, level.high, ruler);
+      track.append(zone);
+    }
+    if (level.role === "ma60" || level.role === "break") {
+      const tick = el("div", "tick " + (level.role === "ma60" ? "ma" : "brk"));
+      const at = level.role === "break" ? level.high : level.low;
+      if (at < ruler.min || at > ruler.max) return;
+      tick.style.left = pctOnRuler(at, ruler) + "%";
+      track.append(tick);
+    }
+  });
+  const marker = el("div", "marker");
+  marker.style.left = pos + "%";
+  marker.append(document.createElement("i"));
+  track.append(marker);
+
+  const scale = el("div", "scale");
+  scale.append(el("span", "", ruler.min.toFixed(2)), el("span", "", ruler.max.toFixed(2)));
+
+  const legend = el("div", "legend");
+  [["sw-stop", "跌破暂停"], ["sw-buy", "买入区"], ["sw-sell", "卖出区"], ["sw-ma", holding.marks || "转强"], ["sw-now", "现价"]].forEach((item) => {
+    const span = el("span");
+    span.append(el("i", item[0]), document.createTextNode(item[1]));
+    legend.append(span);
+  });
+  wrap.append(tag, track, scale, legend);
+  card.append(wrap);
+
+  const open = state.rulerOpen && holding.code === state.selected;
+  const toggle = el("button", "ladder-toggle");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  const toggleLabel = el("span", "label", open ? "收起" : "展开价位明细");
+  const toggleChev = el("span", "chev", open ? "▴" : "▾");
+  toggle.append(toggleLabel, toggleChev);
+  const panel = el("div", "ladder-panel" + (open ? " is-open" : ""));
+  const clip = el("div", "ladder-clip");
+  toggle.addEventListener("click", () => {
+    const next = !panel.classList.contains("is-open");
+    state.rulerOpen = next;
+    panel.classList.toggle("is-open", next);
+    toggle.setAttribute("aria-expanded", next ? "true" : "false");
+    toggleLabel.textContent = next ? "收起" : "展开价位明细";
+    toggleChev.textContent = next ? "▴" : "▾";
+  });
+  card.append(toggle, panel);
+  panel.append(clip);
+
+  const list = el("ol", "ladder");
+  const sorted = holding.levels.slice().sort((a, b) => b.high - a.high || b.low - a.low);
+  let placed = false;
+  sorted.forEach((level) => {
+    const inside = quote.price >= level.low && quote.price <= level.high;
+    if (!placed && quote.price > level.high) {
+      list.append(spotRow(holding, quote));
+      placed = true;
+    }
+    list.append(levelRow(holding, quote.price, level, inside));
+    if (inside) placed = true;
+  });
+  if (!placed) list.append(spotRow(holding, quote));
+  clip.append(list);
+  card.dataset.ready = "1";
+  applyVisibility();
+}
+
+function spotRow(holding, quote) {
+  const rule = statusFor(holding, quote.price);
+  const row = el("li", "lv spot");
+  const top = el("div", "px-sm " + direction(quote), quote.priceText + " 现价");
+  const name = el("div", "nm", rule.label);
+  const dist = el("div", "dist", "当前");
+  row.append(top, dist, name);
+  return row;
+}
+
+function levelRow(holding, price, level, inside) {
+  const digits = holding.digits == null ? 3 : holding.digits;
+  const row = el("li", "lv" + (inside ? " inside" : "") + (inside && /^sell/.test(level.role) ? " sell" : "") + (price > level.high ? " dim" : ""));
+  row.append(el("div", "px-sm", level.text));
+  let relation = "在此区间";
+  if (price < level.low) relation = "还差 " + gap(level.low - price, digits);
+  else if (price > level.high) relation = "高出 " + gap(price - level.high, digits);
+  row.append(el("div", "dist", relation));
+  const name = level.label + (level.foot ? " · " + level.foot : "");
+  row.append(el("div", "nm", name));
+  return row;
+}
+
+function renderWatch() {
+  const card = $("watchCard");
+  clear(card);
+  card.hidden = false;
+  const title = el("div", "section-title");
+  title.append(el("h2", "", "自选"));
+  title.append(el("p", "", "涨跌幅达到 3% 标为异动"));
+  card.append(title);
+  const list = el("ul", "rows");
+  PLAN.watch.forEach((item) => {
+    const quote = state.quotes[item.code];
+    const dir = quote ? direction(quote) : "flat";
+    const alert = quote && Number.isFinite(quote.pct) && Math.abs(quote.pct) >= PLAN.alertAbsPct;
+    const row = el("li", "row " + dir + (alert ? " alert" : ""));
+    const left = el("div");
+    const name = el("div", "nm", quote ? quote.name : item.name);
+    if (alert) name.append(el("span", "badge " + dir, "异动"));
+    left.append(name, el("div", "cd", quote ? quote.symbol : item.code));
+    const right = el("div", "qv");
+    right.append(
+      el("div", "qp " + dir, quote && quote.price > 0 ? quote.priceText : "—"),
+      el("div", "qpc " + dir, quote && quote.price > 0 ? withSign(quote.pctText) + "%" : "—")
+    );
+    row.append(left, right);
+    list.append(row);
+  });
+  card.append(list);
+}
+
+function sessionMinute(hhmm) {
+  const hour = Number(hhmm.slice(0, 2));
+  const minute = Number(hhmm.slice(2, 4));
+  const total = hour * 60 + minute;
+  if (total <= 11 * 60 + 30) return total - (9 * 60 + 30);
+  return 120 + (total - 13 * 60);
+}
+
+function parseMinutes(payload, code) {
+  const node = payload && payload.data && payload.data[code];
+  const pack = node && node.data;
+  if (!pack || !Array.isArray(pack.data)) return null;
+  const points = [];
+  pack.data.forEach((row) => {
+    const bits = String(row).split(" ");
+    const hhmm = bits[0];
+    const price = Number(bits[1]);
+    if (!hhmm || hhmm < "0930" || hhmm > "1500" || !Number.isFinite(price)) return;
+    points.push({ t: hhmm, m: sessionMinute(hhmm), price: price });
+  });
+  if (!points.length) return null;
+  return { date: pack.date || "", points: points };
+}
+
+function formatDay(stamp) {
+  if (!/^\d{8}$/.test(stamp || "")) return stamp || "";
+  return stamp.slice(0, 4) + "-" + stamp.slice(4, 6) + "-" + stamp.slice(6, 8);
+}
+
+function svgEl(name, attrs) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+  Object.keys(attrs).forEach((key) => node.setAttribute(key, attrs[key]));
+  return node;
+}
+
+function chartTabs(metaText) {
+  const head = el("div", "chart-head");
+  const tabs = el("div", "tabs");
+  tabs.setAttribute("role", "tablist");
+  [["minute", "分时"], ["day", "日K"], ["week", "周K"], ["month", "月K"]].forEach((item) => {
+    const button = el("button", "tab" + (state.chartPeriod === item[0] ? " on" : ""));
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", state.chartPeriod === item[0] ? "true" : "false");
+    button.textContent = item[1];
+    button.addEventListener("click", () => {
+      if (state.chartPeriod === item[0]) return;
+      state.chartPeriod = item[0];
+      ensureChart(selectedHolding());
+    });
+    tabs.append(button);
+  });
+  head.append(tabs, el("p", "chart-meta", metaText));
+  return head;
+}
+
+function sma(closes, index, size) {
+  if (index + 1 < size) return null;
+  let sum = 0;
+  for (let i = index + 1 - size; i <= index; i += 1) sum += closes[i];
+  return sum / size;
+}
+
+function parseKline(payload, code, period) {
+  const node = payload && payload.data && payload.data[code];
+  if (!node) return null;
+  let rows = null;
+  KLINE_KEYS[period].forEach((key) => {
+    if (!rows && Array.isArray(node[key])) rows = node[key];
+  });
+  if (!rows) return null;
+  const bars = [];
+  rows.forEach((row) => {
+    const open = Number(row[1]);
+    const close = Number(row[2]);
+    const high = Number(row[3]);
+    const low = Number(row[4]);
+    const volume = Number(row[5]);
+    if (!row[0] || ![open, close, high, low].every(Number.isFinite)) return;
+    bars.push({ d: String(row[0]), o: open, c: close, h: high, l: low, v: Number.isFinite(volume) ? volume : 0 });
+  });
+  return bars.length ? bars : null;
+}
+
+async function loadKline(code, period) {
+  const varName = "k" + code.replace(/\W/g, "") + period + Date.now();
+  const url = KLINE_URL + code + "," + period + ",,," + KLINE_FETCH[period] + ",qfq&_var=" + varName + "&_=" + Date.now();
+  await injectScript(url, "utf-8");
+  const payload = window[varName];
+  try { delete window[varName]; } catch (err) { window[varName] = undefined; }
+  if (!payload || payload.code !== 0) throw new Error("K线为空");
+  const bars = parseKline(payload, code, period);
+  if (!bars) throw new Error("K线为空");
+  if (!state.klines[code]) state.klines[code] = {};
+  state.klines[code][period] = bars;
+  if (state.klineNotes[code]) delete state.klineNotes[code][period];
+  return bars;
+}
+
+function withMovingAverages(bars, period) {
+  const closes = bars.map((bar) => bar.c);
+  const enriched = bars.map((bar, index) => ({
+    d: bar.d,
+    o: bar.o,
+    c: bar.c,
+    h: bar.h,
+    l: bar.l,
+    v: bar.v,
+    ma5: sma(closes, index, 5),
+    ma10: sma(closes, index, 10),
+    ma20: sma(closes, index, 20)
+  }));
+  const show = KLINE_SHOW[period];
+  return enriched.slice(Math.max(0, enriched.length - show));
+}
+
+function klineMeta(period, quote) {
+  if (period === "day") return "日K · 昨收 " + (quote && quote.prevText ? quote.prevText : "—");
+  if (period === "week") return "周K · 前复权";
+  return "月K · 前复权";
+}
+
+function shortDate(stamp, period) {
+  if (period === "month") return String(stamp).slice(0, 7);
+  return String(stamp).slice(5);
+}
+
+async function ensureChart(holding) {
+  const token = ++state.chartToken;
+  const period = state.chartPeriod;
+  const code = holding.code;
+  if (period !== "minute") {
+    const cached = state.klines[code] && state.klines[code][period];
+    if (!cached) {
+      renderChart(holding);
+      try {
+        await loadKline(code, period);
+      } catch (err) {
+        if (!state.klineNotes[code]) state.klineNotes[code] = {};
+        state.klineNotes[code][period] = "K线暂时拉不到";
+      }
+    }
+  }
+  if (token !== state.chartToken) return;
+  renderChart(holding);
+}
+
+function renderChart(holding) {
+  const card = $("chart-" + holding.code);
+  clear(card);
+  const quote = state.quotes ? state.quotes[holding.code] : null;
+  const period = state.chartPeriod || "minute";
+  if (period !== "minute") {
+    renderKlineCard(card, holding, quote, period);
+    return;
+  }
+  const payload = state.minutes[holding.code];
+  const note = state.minuteNotes[holding.code];
+  const parsed = parseMinutes(payload, holding.code);
+  const chartMeta = (parsed ? formatDay(parsed.date) : "") + (quote && quote.prevText ? " · 昨收 " + quote.prevText : "");
+  card.append(chartTabs(chartMeta));
+
+  if (!parsed) {
+    card.append(el("p", "chart-note", note || "分时加载中"));
+    card.dataset.ready = "1";
+    applyVisibility();
+    return;
+  }
+
+  const prev = quote && quote.prev > 0 ? quote.prev : parsed.points[0].price;
+  let yMin = prev;
+  let yMax = prev;
+  parsed.points.forEach((point) => {
+    if (point.price < yMin) yMin = point.price;
+    if (point.price > yMax) yMax = point.price;
+  });
+  const wide = quote && quote.price >= 10;
+  const pad = wide ? Math.max(0.05, (yMax - yMin) * 0.12) : Math.max(0.004, (yMax - yMin) * 0.12);
+  yMin -= pad;
+  yMax += pad;
+
+  const width = 360;
+  const height = 168;
+  const plot = { l: wide ? 52 : 46, r: 10, t: 12, b: 26 };
+  const plotW = width - plot.l - plot.r;
+  const plotH = height - plot.t - plot.b;
+  const last = parsed.points[parsed.points.length - 1];
+  const up = last.price >= prev;
+  const stroke = up ? "#ff4d4f" : "#00b578";
+
+  const xOf = (minute) => plot.l + (minute / 240) * plotW;
+  const yOf = (price) => plot.t + (1 - (price - yMin) / (yMax - yMin)) * plotH;
+
+  const svg = svgEl("svg", {
+    class: "chart",
+    viewBox: "0 0 " + width + " " + height,
+    role: "img",
+    "aria-label": (quote && quote.symbol ? quote.symbol : holding.code) + " 分时，昨收 " + (quote ? quote.prevText : "")
+  });
+  const fillId = "areaFill-" + holding.code;
+  const defs = svgEl("defs", {});
+  const grad = svgEl("linearGradient", { id: fillId, x1: "0", y1: "0", x2: "0", y2: "1" });
+  grad.append(svgEl("stop", { offset: "0%", "stop-color": stroke, "stop-opacity": "0.38" }));
+  grad.append(svgEl("stop", { offset: "100%", "stop-color": stroke, "stop-opacity": "0" }));
+  defs.append(grad);
+  svg.append(defs);
+
+  const prevY = yOf(prev);
+  svg.append(svgEl("line", {
+    x1: plot.l, x2: width - plot.r, y1: prevY, y2: prevY,
+    stroke: "rgba(255,255,255,0.35)", "stroke-dasharray": "3 3", "stroke-width": "1"
+  }));
+  svg.append(svgEl("line", {
+    x1: xOf(120), x2: xOf(120), y1: plot.t, y2: plot.t + plotH,
+    stroke: "rgba(255,255,255,0.08)", "stroke-width": "1"
+  }));
+
+  let line = "";
+  parsed.points.forEach((point, index) => {
+    const x = xOf(point.m);
+    const y = yOf(point.price);
+    line += (index ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+  });
+  const firstX = xOf(parsed.points[0].m);
+  const lastX = xOf(last.m);
+  const base = plot.t + plotH;
+  svg.append(svgEl("path", { d: line + "L" + lastX.toFixed(1) + " " + base + "L" + firstX.toFixed(1) + " " + base + "Z", fill: "url(#" + fillId + ")" }));
+  svg.append(svgEl("path", { d: line, fill: "none", stroke: stroke, "stroke-width": "1.7", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  svg.append(svgEl("circle", { cx: lastX.toFixed(1), cy: yOf(last.price).toFixed(1), r: "2.6", fill: stroke }));
+
+  function label(text, x, y, anchor) {
+    const node = svgEl("text", {
+      x: x, y: y, fill: "#93a0b5", "font-size": "10",
+      "font-family": "WenQuanYi Micro Hei, PingFang SC, sans-serif",
+      "text-anchor": anchor || "start"
+    });
+    node.textContent = text;
+    svg.append(node);
+  }
+
+  const digits = quote && String(quote.priceText).indexOf(".") >= 0 ? String(quote.priceText).split(".")[1].length : 3;
+  const hi = parsed.points.reduce((max, point) => Math.max(max, point.price), parsed.points[0].price);
+  const lo = parsed.points.reduce((min, point) => Math.min(min, point.price), parsed.points[0].price);
+  const marks = [
+    { y: yOf(hi), text: hi.toFixed(digits) },
+    { y: yOf(prev), text: prev.toFixed(digits) },
+    { y: yOf(lo), text: lo.toFixed(digits) }
+  ].sort((a, b) => a.y - b.y);
+  let lastLabel = 0;
+  marks.forEach((mark) => {
+    let y = Math.max(plot.t + 8, mark.y + 3);
+    if (y - lastLabel < 12) y = lastLabel + 12;
+    lastLabel = y;
+    label(mark.text, 4, y);
+  });
+  label("09:30", plot.l, height - 8);
+  label("11:30/13:00", xOf(120), height - 8, "middle");
+  label("15:00", width - plot.r, height - 8, "end");
+
+  card.append(svg);
+  card.dataset.ready = "1";
+  applyVisibility();
+}
+
+function renderKlineCard(card, holding, quote, period) {
+  card.append(chartTabs(klineMeta(period, quote)));
+  const raw = state.klines[holding.code] && state.klines[holding.code][period];
+  const failed = state.klineNotes[holding.code] && state.klineNotes[holding.code][period];
+  if (!raw) {
+    card.append(el("p", "chart-note", failed || "K线加载中"));
+    card.dataset.ready = "1";
+    applyVisibility();
+    return;
+  }
+  const bars = withMovingAverages(raw, period);
+  const digits = holding.digits == null ? (quote && quote.price >= 10 ? 2 : 3) : holding.digits;
+  const fmt = (n) => n.toFixed(digits);
+  const last = bars[bars.length - 1];
+  const legend = el("div", "ma-legend");
+  [["MA5", last.ma5, MA_COLOR.ma5], ["MA10", last.ma10, MA_COLOR.ma10], ["MA20", last.ma20, MA_COLOR.ma20]].forEach((item) => {
+    const span = el("span", "", item[0] + " " + (item[1] == null ? "—" : fmt(item[1])));
+    span.style.color = item[2];
+    legend.append(span);
+  });
+  card.append(legend);
+
+  let yMin = Infinity;
+  let yMax = -Infinity;
+  let vMax = 0;
+  bars.forEach((bar) => {
+    yMin = Math.min(yMin, bar.l);
+    yMax = Math.max(yMax, bar.h);
+    [bar.ma5, bar.ma10, bar.ma20].forEach((value) => {
+      if (value != null) {
+        yMin = Math.min(yMin, value);
+        yMax = Math.max(yMax, value);
+      }
+    });
+    if (bar.v > vMax) vMax = bar.v;
+  });
+  if (!Number.isFinite(yMin) || yMin === yMax) {
+    yMin -= 1;
+    yMax += 1;
+  }
+  const pad = Math.max((yMax - yMin) * 0.08, yMax >= 10 ? 0.05 : 0.004);
+  yMin -= pad;
+  yMax += pad;
+
+  const width = 360;
+  const height = 248;
+  const plot = { l: yMax >= 10 ? 52 : 46, r: 8, t: 8 };
+  const priceH = 148;
+  const volTop = 172;
+  const volH = 46;
+  const plotW = width - plot.l - plot.r;
+  const slot = plotW / bars.length;
+  const bodyW = Math.max(1.2, Math.min(slot * 0.64, 8));
+  const yOf = (price) => plot.t + (1 - (price - yMin) / (yMax - yMin)) * priceH;
+  const xOf = (index) => plot.l + (index + 0.5) * slot;
+
+  const svg = svgEl("svg", {
+    class: "chart kline",
+    viewBox: "0 0 " + width + " " + height,
+    role: "img",
+    "aria-label": (quote && quote.symbol ? quote.symbol : holding.code) + " " + klineMeta(period, quote)
+  });
+  svg.dataset.candles = String(bars.length);
+
+  function axisText(text, x, y, anchor) {
+    const node = svgEl("text", {
+      x: x, y: y, fill: "#93a0b5", "font-size": "10",
+      "font-family": "WenQuanYi Micro Hei, PingFang SC, sans-serif",
+      "text-anchor": anchor || "start"
+    });
+    node.textContent = text;
+    svg.append(node);
+  }
+
+  axisText(fmt(yMax), 2, plot.t + 8);
+  axisText(fmt((yMax + yMin) / 2), 2, plot.t + priceH / 2 + 3);
+  axisText(fmt(yMin), 2, plot.t + priceH);
+
+  ["ma5", "ma10", "ma20"].forEach((key) => {
+    let d = "";
+    bars.forEach((bar, index) => {
+      if (bar[key] == null) return;
+      d += (d ? "L" : "M") + xOf(index).toFixed(1) + " " + yOf(bar[key]).toFixed(1);
+    });
+    if (d) svg.append(svgEl("path", { d: d, fill: "none", stroke: MA_COLOR[key], "stroke-width": "1.2", "stroke-linejoin": "round" }));
+  });
+
+  bars.forEach((bar, index) => {
+    const up = bar.c >= bar.o;
+    const color = up ? "#ff4d4f" : "#00b578";
+    const x = xOf(index);
+    svg.append(svgEl("line", {
+      x1: x.toFixed(1), x2: x.toFixed(1), y1: yOf(bar.h).toFixed(1), y2: yOf(bar.l).toFixed(1),
+      stroke: color, "stroke-width": "1"
+    }));
+    const top = yOf(Math.max(bar.o, bar.c));
+    const bottom = yOf(Math.min(bar.o, bar.c));
+    svg.append(svgEl("rect", {
+      class: "candle",
+      x: (x - bodyW / 2).toFixed(1),
+      y: top.toFixed(1),
+      width: bodyW.toFixed(1),
+      height: Math.max(1, bottom - top).toFixed(1),
+      fill: color
+    }));
+    const vh = vMax > 0 ? (bar.v / vMax) * volH : 0;
+    svg.append(svgEl("rect", {
+      x: (x - bodyW / 2).toFixed(1),
+      y: (volTop + volH - vh).toFixed(1),
+      width: bodyW.toFixed(1),
+      height: Math.max(0, vh).toFixed(1),
+      fill: color,
+      "fill-opacity": "0.85"
+    }));
+  });
+
+  const spanYears = bars[0].d.slice(0, 4) !== bars[bars.length - 1].d.slice(0, 4);
+  [0, Math.floor((bars.length - 1) / 2), bars.length - 1].forEach((index, nth) => {
+    let text = shortDate(bars[index].d, period);
+    if (period !== "month" && spanYears) text = String(bars[index].d).slice(2, 10);
+    axisText(text, xOf(index), height - 6, nth === 0 ? "start" : nth === 2 ? "end" : "middle");
+  });
+
+  const cross = svgEl("g", { visibility: "hidden" });
+  const vline = svgEl("line", { stroke: "rgba(255,255,255,0.45)", "stroke-width": "1" });
+  const hline = svgEl("line", { stroke: "rgba(255,255,255,0.35)", "stroke-width": "1", "stroke-dasharray": "3 3" });
+  const dot = svgEl("circle", { r: "2.6", fill: "#fff" });
+  cross.append(vline, hline, dot);
+  svg.append(cross);
+
+  const stage = el("div", "chart-stage");
+  const tip = el("div", "tip");
+  tip.hidden = true;
+  stage.append(svg, tip);
+  card.append(stage);
+
+  function indexAt(event) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return 0;
+    const x = ((event.clientX - rect.left) / rect.width) * width;
+    let index = Math.round((x - plot.l) / slot - 0.5);
+    if (index < 0) index = 0;
+    if (index > bars.length - 1) index = bars.length - 1;
+    return index;
+  }
+
+  function showCross(event) {
+    const index = indexAt(event);
+    const bar = bars[index];
+    const prevClose = index > 0 ? bars[index - 1].c : bar.o;
+    const pct = prevClose ? ((bar.c - prevClose) / prevClose) * 100 : 0;
+    const up = bar.c >= bar.o;
+    const x = xOf(index);
+    const y = yOf(bar.c);
+    vline.setAttribute("x1", x.toFixed(1));
+    vline.setAttribute("x2", x.toFixed(1));
+    vline.setAttribute("y1", String(plot.t));
+    vline.setAttribute("y2", String(volTop + volH));
+    hline.setAttribute("x1", String(plot.l));
+    hline.setAttribute("x2", String(width - plot.r));
+    hline.setAttribute("y1", y.toFixed(1));
+    hline.setAttribute("y2", y.toFixed(1));
+    dot.setAttribute("cx", x.toFixed(1));
+    dot.setAttribute("cy", y.toFixed(1));
+    dot.setAttribute("fill", up ? "#ff4d4f" : "#00b578");
+    cross.setAttribute("visibility", "visible");
+    tip.hidden = false;
+    tip.replaceChildren();
+    tip.append(el("div", "tip-date", bar.d));
+    tip.append(el("div", "", "开 " + fmt(bar.o) + "  高 " + fmt(bar.h)));
+    tip.append(el("div", "", "低 " + fmt(bar.l) + "  收 " + fmt(bar.c)));
+    const change = el("div", up ? "up" : "down", (pct > 0 ? "+" : "") + pct.toFixed(2) + "%  量 " + formatVolume(bar.v));
+    tip.append(change);
+    const host = stage.getBoundingClientRect();
+    const local = event.clientX - host.left;
+    tip.style.left = local > host.width * 0.55 ? Math.max(4, local - 150) + "px" : Math.min(host.width - 150, local + 8) + "px";
+  }
+
+  svg.addEventListener("pointerdown", showCross);
+  svg.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse" || event.buttons) showCross(event);
+  });
+  svg.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
+    cross.setAttribute("visibility", "hidden");
+    tip.hidden = true;
+  });
+
+  card.dataset.ready = "1";
+  applyVisibility();
+}
+
+function renderAll() {
+  PLAN.holdings.forEach((holding) => {
+    const quote = state.quotes[holding.code];
+    renderHero(holding, quote);
+    renderRuler(holding, quote);
+  });
+  renderWatch();
+  applyVisibility();
+  syncMenuChrome();
+  $("error").hidden = true;
+}
+
+function showError(message) {
+  const node = $("error");
+  node.hidden = false;
+  node.textContent = message;
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  const button = $("refreshBtn");
+  button.disabled = busy;
+  button.classList.toggle("is-loading", busy);
+}
+
+function markUpdated() {
+  const label = $("refreshBtn").querySelector("span");
+  label.textContent = "已更新";
+  clearTimeout(markUpdated.timer);
+  markUpdated.timer = setTimeout(() => {
+    if (!state.busy) label.textContent = "刷新";
+  }, 900);
+}
+
+async function refresh(manual) {
+  if (state.busy) return;
+  setBusy(true);
+  try {
+    await loadQuotes();
+    recordPeaks(state.quotes);
+    renderAll();
+    for (let i = 0; i < PLAN.holdings.length; i += 1) {
+      const holding = PLAN.holdings[i];
+      try {
+        state.minutes[holding.code] = await loadMinutes(holding.code);
+        delete state.minuteNotes[holding.code];
+      } catch (err) {
+        state.minuteNotes[holding.code] = "分时暂时拉不到";
+      }
+    }
+    if (state.chartPeriod !== "minute") {
+      try {
+        await loadKline(state.selected, state.chartPeriod);
+      } catch (err) {
+        if (!state.klineNotes[state.selected]) state.klineNotes[state.selected] = {};
+        state.klineNotes[state.selected][state.chartPeriod] = "K线暂时拉不到";
+      }
+    }
+    PLAN.holdings.forEach((holding) => renderChart(holding));
+    if (manual) markUpdated();
+  } catch (err) {
+    showError("行情拉取失败，请点刷新重试。");
+    if (!state.quotes) {
+      const first = $("hero-" + state.selected);
+      if (first) {
+        clear(first);
+        first.append(el("p", "placeholder", "行情拉取失败"));
+      }
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+function arm() {
+  clearTimeout(state.timer);
+  const wait = inTradingSession() ? PLAN.refreshMs : PLAN.idleCheckMs;
+  state.timer = setTimeout(onTimer, wait);
+}
+
+async function onTimer() {
+  if (!document.hidden && inTradingSession()) await refresh();
+  arm();
+}
+
+document.getElementById("refreshBtn").addEventListener("click", async () => {
+  clearTimeout(state.timer);
+  await refresh(true);
+  arm();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && inTradingSession()) {
+    clearTimeout(state.timer);
+    refresh().then(arm);
+  }
+});
+
+function ensureShells() {
+  const root = $("holdings");
+  PLAN.holdings.forEach((holding) => {
+    const on = holding.code === state.selected;
+    const hero = el("section", "card");
+    hero.id = "hero-" + holding.code;
+    hero.hidden = !on;
+    if (on) hero.append(el("p", "placeholder", "正在拉取行情…"));
+    const ruler = el("section", "card");
+    ruler.id = "ruler-" + holding.code;
+    ruler.hidden = true;
+    const chart = el("section", "card");
+    chart.id = "chart-" + holding.code;
+    chart.hidden = true;
+    root.append(hero, ruler, chart);
+  });
+}
+
+function closeMenu() {
+  if (!state.menuOpen) return;
+  state.menuOpen = false;
+  const holding = selectedHolding();
+  const quote = state.quotes && state.quotes[holding.code];
+  if (quote) renderHero(holding, quote);
+  syncMenuChrome();
+}
+
+$("scrim").addEventListener("click", closeMenu);
+
+document.addEventListener("click", (event) => {
+  if (!state.menuOpen) return;
+  if (event.target.closest(".menu") || event.target.closest(".picker")) return;
+  closeMenu();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeMenu();
+});
+
+$("clearPeaks").addEventListener("click", () => {
+  if (!window.confirm("清除三只标的记录的最高价？清除后按当前行情重新记录。")) return;
+  Object.keys(peakMemory).forEach((code) => { delete peakMemory[code]; });
+  try { localStorage.removeItem(PEAK_KEY); } catch (err) { /* private mode */ }
+  recordPeaks(state.quotes);
+  if (state.quotes) renderAll();
+});
+
+ensureShells();
+paintChrome();
+setInterval(paintChrome, 1000);
+refresh().then(arm);
+
+</script>
+<noscript>需要开启 JavaScript 才能拉取行情。</noscript>
+</body>
+</html>

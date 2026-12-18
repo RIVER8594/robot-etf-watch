@@ -476,6 +476,47 @@
   .zone.sell { background: #ff4d4f; }
   .zone.sell2 { background: #b3363a; }
 
+  .track.is-gain .zone.stop,
+  .track.is-gain .tick { opacity: 0.4; }
+
+  .track.is-gain .zone.buy,
+  .track.is-gain .zone.buy2,
+  .track.is-gain .zone.sell,
+  .track.is-gain .zone.sell2 { opacity: 0.4; }
+
+  .track.is-gain .zone.is-hot {
+    opacity: 1;
+    z-index: 1;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92);
+  }
+
+  .track.is-gain .zone.buy2.is-hot { background: #e2b15a; }
+  .track.is-gain .zone.sell2.is-hot { background: #ff4d4f; }
+
+  .zone-hit {
+    position: absolute;
+    top: -16px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    min-width: 0;
+    z-index: 4;
+    cursor: pointer;
+    appearance: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .zone-hit:focus { outline: none; }
+  .zone-hit:focus-visible {
+    outline: 2px solid rgba(226, 177, 90, 0.95);
+    outline-offset: 1px;
+  }
+
   .tick {
     position: absolute;
     top: -5px;
@@ -496,6 +537,7 @@
     background: #fff;
     transform: translateX(-1px);
     z-index: 2;
+    pointer-events: none;
   }
 
   .marker i {
@@ -542,6 +584,90 @@
   .legend .sw-stop { background: #00b578; }
   .legend .sw-ma { background: #8eb6ff; }
   .legend .sw-now { background: #fff; border-radius: 50%; }
+
+  .gain-links {
+    display: block;
+    width: 100%;
+    height: 16px;
+    margin-top: 2px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .gain-links[hidden] { display: none; }
+
+  .gain-pop {
+    margin-top: 10px;
+    max-width: 100%;
+    padding: 8px 10px 6px;
+    border-radius: 12px;
+    background: #10151d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    overflow-wrap: anywhere;
+  }
+
+  .gain-pop[hidden] { display: none; }
+
+  .gain-head {
+    margin: 0;
+    color: var(--buy);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gain-block {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .gain-name {
+    color: #ffb3b4;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gain-pct {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gain-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gain-line span {
+    flex: 1 1 12em;
+    min-width: 0;
+  }
+
+  .gain-line b {
+    flex: none;
+    margin-left: auto;
+    font-weight: 700;
+  }
+
+  .gain-note {
+    margin: 6px 0 0;
+    color: var(--faint);
+    font-size: 11px;
+    line-height: 1.45;
+  }
 
   .ladder-toggle {
     appearance: none;
@@ -1495,6 +1621,225 @@ function zoneStyle(low, high, ruler) {
   return "left:" + left + "%;width:" + Math.max(0.6, right - left) + "%;";
 }
 
+const gainDismiss = {};
+
+/* 买入区、卖出区都是区间。低端 = 卖出下沿 / 买入上沿 − 1，高端 = 卖出上沿 / 买入下沿 − 1，中位按两端中点价。 */
+function zoneGain(buy, sell) {
+  const buyMid = (buy.low + buy.high) / 2;
+  const sellMid = (sell.low + sell.high) / 2;
+  return {
+    min: sell.low / buy.high - 1,
+    max: sell.high / buy.low - 1,
+    mid: sellMid / buyMid - 1,
+    buyMid: buyMid,
+    sellMid: sellMid
+  };
+}
+
+function formatPrice(n) {
+  const text = n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+  const dot = text.indexOf(".");
+  const places = dot < 0 ? 0 : text.length - dot - 1;
+  if (places < 2) return n.toFixed(2);
+  return text;
+}
+
+function formatGain(ratio) {
+  const abs = Math.abs(ratio * 100).toFixed(2) + "%";
+  if (ratio > 0) return "+" + abs;
+  if (ratio < 0) return "-" + abs;
+  return "0.00%";
+}
+
+function gainClass(ratio) {
+  if (ratio > 0) return "up";
+  if (ratio < 0) return "down";
+  return "flat";
+}
+
+function attachBuyGain(holding, ruler, track, zones) {
+  const buy1 = holding.levels.find((level) => level.role === "buy1");
+  const buy2 = holding.levels.find((level) => level.role === "buy2");
+  const sell1 = holding.levels.find((level) => level.role === "sell1");
+  const sell2 = holding.levels.find((level) => level.role === "sell2");
+  const links = svgEl("svg", {
+    class: "gain-links",
+    viewBox: "0 0 100 18",
+    preserveAspectRatio: "none",
+    "aria-hidden": "true"
+  });
+  links.hidden = true;
+  const pop = el("div", "gain-pop");
+  pop.id = "gain-" + holding.code;
+  pop.hidden = true;
+  pop.setAttribute("role", "region");
+  pop.setAttribute("aria-live", "polite");
+  if (gainDismiss[holding.code]) gainDismiss[holding.code]();
+  if (!buy1 || !buy2 || !sell1 || !sell2 || !zones.buy1 || !zones.buy2 || !zones.sell1 || !zones.sell2) {
+    delete gainDismiss[holding.code];
+    return { links: links, pop: pop };
+  }
+
+  let mouseOver = false;
+  let hideTimer = 0;
+  let lastTouch = 0;
+  const hits = {};
+
+  function fromTouch() {
+    return Date.now() - lastTouch < 700;
+  }
+
+  function gainLine(label, ratio) {
+    const row = el("div", "gain-line");
+    row.append(el("span", "", label), el("b", gainClass(ratio), formatGain(ratio)));
+    return row;
+  }
+
+  function fillPop(buy) {
+    clear(pop);
+    const tier = buy.role === "buy2" ? "第二档买入区" : "第一档买入区";
+    pop.dataset.buy = buy.role;
+    pop.append(el("p", "gain-head", tier + " " + buy.text));
+    [sell1, sell2].forEach((sell) => {
+      const gain = zoneGain(buy, sell);
+      const block = el("div", "gain-block");
+      block.dataset.sell = sell.role;
+      block.dataset.min = String(gain.min);
+      block.dataset.max = String(gain.max);
+      block.dataset.mid = String(gain.mid);
+      const sellTier = sell.role === "sell2" ? "至第二档卖出区" : "至第一档卖出区";
+      block.append(el("div", "gain-name", sellTier + " " + sell.text));
+      block.append(el("div", "gain-pct " + gainClass(gain.mid), formatGain(gain.min) + " ~ " + formatGain(gain.max)));
+      block.append(gainLine(formatPrice(buy.high) + " → " + formatPrice(sell.low) + " 买在上沿、卖在下沿", gain.min));
+      block.append(gainLine(formatPrice(buy.low) + " → " + formatPrice(sell.high) + " 买在下沿、卖在上沿", gain.max));
+      block.append(gainLine(formatPrice(gain.buyMid) + " → " + formatPrice(gain.sellMid) + " 中位", gain.mid));
+      pop.append(block);
+    });
+    pop.append(el("p", "gain-note", "涨幅 = 卖出价 ÷ 买入价 − 1。~ 从买在上沿、卖在下沿，到买在下沿、卖在上沿。"));
+  }
+
+  function drawArcs(buy) {
+    clear(links);
+    [[sell1, 11, "rgba(255, 154, 146, 0.95)"], [sell2, 16, "rgba(255, 90, 92, 0.72)"]].forEach((item) => {
+      const sell = item[0];
+      const x1 = (pctOnRuler(buy.low, ruler) + pctOnRuler(buy.high, ruler)) / 2;
+      const x2 = (pctOnRuler(sell.low, ruler) + pctOnRuler(sell.high, ruler)) / 2;
+      const d = "M " + x1.toFixed(2) + " 1 Q " + ((x1 + x2) / 2).toFixed(2) + " " + item[1] + " " + x2.toFixed(2) + " 1";
+      links.append(svgEl("path", {
+        d: d,
+        fill: "none",
+        stroke: item[2],
+        "stroke-width": "1.5",
+        "stroke-linecap": "round",
+        "vector-effect": "non-scaling-stroke"
+      }));
+    });
+  }
+
+  function show(role) {
+    const buy = role === "buy2" ? buy2 : buy1;
+    clearTimeout(hideTimer);
+    hits.buy1.setAttribute("aria-expanded", role === "buy1" ? "true" : "false");
+    hits.buy2.setAttribute("aria-expanded", role === "buy2" ? "true" : "false");
+    zones.buy1.classList.toggle("is-hot", role === "buy1");
+    zones.buy2.classList.toggle("is-hot", role === "buy2");
+    zones.sell1.classList.add("is-hot");
+    zones.sell2.classList.add("is-hot");
+    track.classList.add("is-gain");
+    fillPop(buy);
+    pop.hidden = false;
+    drawArcs(buy);
+    links.hidden = false;
+  }
+
+  function hide() {
+    clearTimeout(hideTimer);
+    mouseOver = false;
+    if (hits.buy1) hits.buy1.setAttribute("aria-expanded", "false");
+    if (hits.buy2) hits.buy2.setAttribute("aria-expanded", "false");
+    zones.buy1.classList.remove("is-hot");
+    zones.buy2.classList.remove("is-hot");
+    zones.sell1.classList.remove("is-hot");
+    zones.sell2.classList.remove("is-hot");
+    track.classList.remove("is-gain");
+    pop.hidden = true;
+    links.hidden = true;
+    clear(pop);
+    clear(links);
+  }
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 220);
+  }
+
+  function hitBounds(level, other) {
+    const left = pctOnRuler(level.low, ruler);
+    const right = pctOnRuler(level.high, ruler);
+    const center = (left + right) / 2;
+    const want = 8;
+    let start = Math.min(left, center - want / 2);
+    let end = Math.max(right, center + want / 2);
+    if (other) {
+      const otherLeft = pctOnRuler(other.low, ruler);
+      const otherRight = pctOnRuler(other.high, ruler);
+      if (level.high <= other.low) end = Math.min(end, (right + otherLeft) / 2);
+      else start = Math.max(start, (otherRight + left) / 2);
+    }
+    start = Math.max(0, start);
+    end = Math.min(100, end);
+    return { left: start, width: Math.max(0.8, end - start) };
+  }
+
+  function bindBuy(level, other) {
+    const bounds = hitBounds(level, other);
+    const hit = el("button", "zone-hit");
+    hit.type = "button";
+    hit.style.left = bounds.left + "%";
+    hit.style.width = bounds.width + "%";
+    const tier = level.role === "buy2" ? "第二档买入区" : "第一档买入区";
+    hit.setAttribute("aria-label", tier + " " + level.text + "，查看至两档卖出区的涨幅");
+    hit.setAttribute("aria-expanded", "false");
+    hit.setAttribute("aria-controls", pop.id);
+    hit.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse") lastTouch = Date.now();
+    });
+    hit.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse" || fromTouch()) return;
+      mouseOver = true;
+      clearTimeout(hideTimer);
+      show(level.role);
+    });
+    hit.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse" || fromTouch()) return;
+      mouseOver = false;
+      scheduleHide();
+    });
+    hit.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (mouseOver) return;
+      if (hit.getAttribute("aria-expanded") === "true") hide();
+      else show(level.role);
+    });
+    hits[level.role] = hit;
+    track.append(hit);
+  }
+
+  pop.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || fromTouch()) return;
+    clearTimeout(hideTimer);
+  });
+  pop.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse" || fromTouch()) return;
+    scheduleHide();
+  });
+
+  bindBuy(buy1, buy2);
+  bindBuy(buy2, buy1);
+  gainDismiss[holding.code] = hide;
+  return { links: links, pop: pop };
+}
+
 function renderRuler(holding, quote) {
   const card = $("ruler-" + holding.code);
   clear(card);
@@ -1503,6 +1848,8 @@ function renderRuler(holding, quote) {
   card.append(title);
 
   if (!(quote.price > 0)) {
+    if (gainDismiss[holding.code]) gainDismiss[holding.code]();
+    delete gainDismiss[holding.code];
     card.append(el("p", "placeholder", "拿到现价后显示价位尺"));
     card.dataset.ready = "1";
     applyVisibility();
@@ -1525,16 +1872,19 @@ function renderRuler(holding, quote) {
   const stop = el("div", "zone stop");
   stop.style.cssText = zoneStyle(ruler.min, stopAt, ruler);
   track.append(stop);
+  const zones = {};
   holding.levels.forEach((level) => {
     if (level.role === "buy1" || level.role === "buy2") {
       const zone = el("div", "zone buy" + (level.role === "buy2" ? "2" : ""));
       zone.style.cssText = zoneStyle(level.low, level.high, ruler);
       track.append(zone);
+      zones[level.role] = zone;
     }
     if (level.role === "sell1" || level.role === "sell2") {
       const zone = el("div", "zone sell" + (level.role === "sell2" ? "2" : ""));
       zone.style.cssText = zoneStyle(level.low, level.high, ruler);
       track.append(zone);
+      zones[level.role] = zone;
     }
     if (level.role === "ma60" || level.role === "break") {
       const tick = el("div", "tick " + (level.role === "ma60" ? "ma" : "brk"));
@@ -1549,6 +1899,8 @@ function renderRuler(holding, quote) {
   marker.append(document.createElement("i"));
   track.append(marker);
 
+  const gain = attachBuyGain(holding, ruler, track, zones);
+
   const scale = el("div", "scale");
   scale.append(el("span", "", ruler.min.toFixed(2)), el("span", "", ruler.max.toFixed(2)));
 
@@ -1558,7 +1910,7 @@ function renderRuler(holding, quote) {
     span.append(el("i", item[0]), document.createTextNode(item[1]));
     legend.append(span);
   });
-  wrap.append(tag, track, scale, legend);
+  wrap.append(tag, track, gain.links, scale, gain.pop, legend);
   card.append(wrap);
 
   const open = state.rulerOpen && holding.code === state.selected;
@@ -2240,8 +2592,15 @@ document.addEventListener("click", (event) => {
   closeMenu();
 });
 
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".zone-hit") || event.target.closest(".gain-pop")) return;
+  Object.keys(gainDismiss).forEach((code) => gainDismiss[code]());
+});
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMenu();
+  if (event.key !== "Escape") return;
+  closeMenu();
+  Object.keys(gainDismiss).forEach((code) => gainDismiss[code]());
 });
 
 $("clearPeaks").addEventListener("click", () => {
